@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Vocab Translator & Tenses</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --success: #10b981;
+            --success-hover: #059669;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 24px;
+        }
+
+        .main-content, .sidebar {
+            background-color: var(--card-bg);
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* App Header */
+        .app-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .app-logo {
+            background: linear-gradient(135deg, var(--primary), #818cf8);
+            color: white;
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        h1 { font-size: 1.5rem; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+        h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 20px; color: var(--text); }
+        h3 { color: var(--text); margin-bottom: 16px; font-size: 1.15rem; font-weight: 700; }
+
+        .form-group { margin-bottom: 24px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.95rem; color: var(--text); }
+
+        input[type="text"], input[type="password"] {
+            width: 100%; padding: 14px 16px; border: 2px solid var(--border); border-radius: 10px;
+            font-size: 16px; transition: all 0.3s ease; outline: none; background-color: #f8fafc;
+        }
+
+        input[type="text"]:focus, input[type="password"]:focus {
+            border-color: var(--primary); background-color: #ffffff; box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        .input-row { display: flex; gap: 12px; }
+
+        button {
+            background-color: var(--primary); color: white; border: none; padding: 14px 24px;
+            border-radius: 10px; cursor: pointer; font-size: 15px; font-weight: 600; transition: all 0.2s ease;
+            white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+
+        button:hover { background-color: var(--primary-hover); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+        button:active { transform: translateY(1px); }
+        button:disabled { opacity: 0.7; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .btn-success { background-color: var(--success); padding: 10px 20px; }
+        .btn-success:hover { background-color: var(--success-hover); }
+        .btn-secondary { background-color: white; color: var(--text); border: 2px solid var(--border); }
+        .btn-secondary:hover { background-color: #f8fafc; border-color: #cbd5e1; }
+        .btn-danger { background-color: #fee2e2; color: var(--danger); border: 1px solid transparent; }
+        .btn-danger:hover { background-color: var(--danger); color: white; }
+        .btn-small { padding: 8px 12px; font-size: 0.85rem; border-radius: 8px; }
+
+        .btn-icon {
+            background-color: #e0e7ff; color: var(--primary); padding: 8px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px;
+        }
+        .btn-icon:hover { background-color: var(--primary); color: white; transform: scale(1.05); }
+
+        .settings-bar {
+            background: #f8fafc; padding: 20px; border-radius: 12px; margin-bottom: 24px;
+            border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px;
+        }
+
+        #loading { display: none; text-align: center; margin: 40px 0; font-weight: 600; color: var(--primary); }
+        .spinner {
+            display: inline-block; width: 32px; height: 32px; border: 4px solid rgba(79, 70, 229, 0.2);
+            border-radius: 50%; border-top-color: var(--primary); animation: spin 1s ease-in-out infinite; margin-bottom: 12px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .results { display: none; margin-top: 32px; animation: fadeIn 0.5s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .header-result { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+        .word-title { font-size: 2.8rem; font-weight: 800; color: var(--text); text-transform: capitalize; line-height: 1.1; letter-spacing: -1px; }
+        .phonetic { font-family: 'Courier New', Courier, monospace; color: var(--primary); background: #e0e7ff; padding: 4px 10px; border-radius: 6px; font-size: 1rem; font-weight: 600; margin-top: 8px; display: inline-block; }
+        .translation { font-size: 1.3rem; color: var(--text-light); margin-top: 8px; font-weight: 500; }
+
+        .tenses-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .tense-card { border: 1px solid var(--border); padding: 20px; border-radius: 12px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .tense-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        
+        .card-present { background: linear-gradient(to bottom right, #ffffff, #f0fdf4); border-color: #bbf7d0; }
+        .card-past { background: linear-gradient(to bottom right, #ffffff, #eff6ff); border-color: #bfdbfe; }
+        .card-perfect { background: linear-gradient(to bottom right, #ffffff, #f5f3ff); border-color: #ddd6fe; }
+
+        .tense-card h4 { color: var(--text); font-size: 1.1rem; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; font-weight: 700; }
+        .card-present h4::before { content: '⏱'; }
+        .card-past h4::before { content: '🕰'; }
+        .card-perfect h4::before { content: '🎯'; }
+
+        .form-info { font-size: 0.95rem; color: var(--text-light); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .form-badge { background: rgba(0,0,0,0.05); color: var(--text); padding: 4px 10px; border-radius: 6px; font-weight: 600; font-size: 0.85em; }
+
+        .example-box { background: rgba(255,255,255,0.7); padding: 16px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.05); }
+        .example-en { font-weight: 600; margin-bottom: 8px; color: var(--text); font-size: 1.05rem; line-height: 1.5; }
+        .example-id { color: var(--text-light); font-style: italic; font-size: 0.95rem; }
+
+        .vocab-insights { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 32px; }
+        .insight-card { background: #f8fafc; border: 1px solid var(--border); padding: 20px; border-radius: 12px; }
+        .insight-card h4 { font-size: 1.05rem; color: var(--text); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .tag-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+        .tag { background: white; color: var(--primary); padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; border: 1px solid #e0e7ff; box-shadow: var(--shadow-sm); }
+        .tag.antonym { color: var(--danger); border-color: #fee2e2; }
+        
+        .word-family-grid { display: grid; grid-template-columns: auto 1fr; gap: 12px 16px; font-size: 0.95rem; }
+        .wf-label { font-weight: 600; color: var(--text-light); text-transform: capitalize; background: #e2e8f0; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; text-align: center; }
+
+        .sidebar-desc { font-size: 0.95rem; color: var(--text-light); margin-bottom: 24px; line-height: 1.5; }
+        .saved-word-item { display: flex; justify-content: space-between; align-items: center; padding: 16px; background: white; margin-bottom: 12px; border-radius: 12px; cursor: pointer; border: 1px solid var(--border); transition: all 0.2s ease; box-shadow: var(--shadow-sm); }
+        .saved-word-item:hover { border-color: var(--primary); transform: translateX(4px); box-shadow: var(--shadow-md); }
+        .saved-word-info strong { display: block; text-transform: capitalize; color: var(--text); font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+        .saved-word-info span { font-size: 0.9rem; color: var(--text-light); }
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-light); background: #f8fafc; border-radius: 12px; border: 2px dashed var(--border); }
+
+        /* Toast & Recent Searches */
+        .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background: #1e293b; color: white; padding: 16px 24px; border-radius: 10px; font-size: 0.95rem; font-weight: 500; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 12px; animation: slideInUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; transform: translateY(20px); }
+        .toast.success { border-left: 4px solid var(--success); }
+        .toast.error { border-left: 4px solid var(--danger); background: #7f1d1d;}
+        @keyframes slideInUp { to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeOutDown { to { opacity: 0; transform: translateY(20px); } }
+
+        .recent-searches { margin-top: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .recent-search-tag { background: #e2e8f0; color: #475569; padding: 4px 12px; border-radius: 16px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .recent-search-tag:hover { background: var(--primary); color: white; transform: translateY(-1px); }
+
+        /* Quiz Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 2000; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .quiz-container { background: white; padding: 32px; border-radius: 20px; width: 90%; max-width: 420px; box-shadow: var(--shadow-lg); transform: translateY(20px); transition: all 0.3s ease; }
+        .modal-overlay.active .quiz-container { transform: translateY(0); }
+        .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .quiz-header h3 { margin: 0; font-size: 1.25rem; color: var(--text); }
+        .btn-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-light); }
+        .btn-close:hover { color: var(--danger); }
+        .quiz-progress { font-size: 0.95rem; color: var(--text-light); text-align: center; margin-bottom: 24px; font-weight: 500; }
+        .quiz-word { font-size: 2.8rem; font-weight: 800; text-align: center; color: var(--primary); margin-bottom: 8px; text-transform: capitalize; }
+        .quiz-translation { font-size: 1.3rem; text-align: center; color: var(--text); font-weight: 600; margin-bottom: 12px; }
+        .quiz-example { background: #f8fafc; padding: 12px; border-radius: 8px; font-size: 0.95rem; color: var(--text-light); font-style: italic; margin-bottom: 24px; text-align: center; border: 1px solid var(--border); }
+
+        /* Mobile Friendly Adjustments */
+        @media (max-width: 860px) { .container { grid-template-columns: 1fr; } }
+        @media (max-width: 768px) {
+            body { padding: 12px; }
+            .container { gap: 16px; }
+            .main-content, .sidebar { padding: 24px; }
+            .word-title { font-size: 2.2rem; }
+            h1 { font-size: 1.3rem; }
+            .header-result { flex-direction: column; gap: 16px; align-items: stretch; }
+            #saveWordBtn { width: 100%; justify-content: center; }
+            .tenses-grid { grid-template-columns: 1fr; }
+            .toast-container { right: 16px; left: 16px; bottom: 16px; align-items: stretch; }
+            .toast { width: 100%; box-sizing: border-box; }
+            .vocab-insights { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 480px) {
+            .main-content, .sidebar { padding: 16px; border-radius: 12px; }
+            .app-header { gap: 10px; padding-bottom: 16px; margin-bottom: 20px; }
+            .app-logo { min-width: 40px; width: 40px; height: 40px; font-size: 20px; }
+            h1 { font-size: 1.15rem; }
+            .word-title { font-size: 1.8rem; }
+            .translation { font-size: 1.1rem; }
+            .quiz-word { font-size: 2rem; }
+            .quiz-container { padding: 24px 20px; }
+            .insight-card, .tense-card { padding: 16px; }
+            .settings-bar { padding: 16px; }
+            input[type="text"], input[type="password"] { padding: 12px; font-size: 15px; }
+            .input-row { flex-direction: column; }
+            .input-row button { width: 100%; padding: 12px 16px; font-size: 14px; }
+            .word-family-grid { grid-template-columns: 1fr; gap: 4px 0; }
+            .wf-label { text-align: left; width: fit-content; margin-top: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<div class="container">
+    <!-- Main Content Area -->
+    <div class="main-content">
+        
+        <div class="app-header">
+            <div class="app-logo">🎓</div>
+            <div>
+                <h1>Penerjemah & Analisis TOEFL</h1>
+                <div style="color: var(--text-light); font-size: 0.9rem;">Powered by Mistral AI (Medium)</div>
+            </div>
+        </div>
+        
+        <div class="settings-bar">
+            <label for="apiKey">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+                Mistral API Key
+            </label>
+            <input type="password" id="apiKey" placeholder="Masukkan API Key (sk-...)">
+        </div>
+
+        <div class="form-group">
+            <label for="wordInput">Kosakata Bahasa Inggris:</label>
+            <div class="input-row">
+                <input type="text" id="wordInput" placeholder="Contoh: analyze, beautiful, consistently..." onkeypress="handleEnter(event)">
+                <button id="translateBtn" onclick="processWord()">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    Analisis
+                </button>
+                <button id="randomBtn" class="btn-secondary" onclick="generateRandomTOEFL()">
+                    🎲 Acak
+                </button>
+            </div>
+            
+            <!-- Riwayat Pencarian -->
+            <div class="recent-searches" id="recentSearches" style="display: none;">
+                <span style="font-size: 0.85rem; color: var(--text-light); font-weight: 500;">Terakhir dicari:</span>
+                <div id="recentSearchList" style="display: flex; gap: 8px; flex-wrap: wrap;"></div>
+            </div>
+        </div>
+
+        <div id="loading">
+            <div class="spinner"></div>
+            <div>Menganalisis dengan AI...</div>
+        </div>
+
+        <div id="resultArea" class="results">
+            <div class="header-result">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div class="word-title" id="resWord">Word</div>
+                        <button class="btn-icon" onclick="speakWord(currentWordData.word)" title="Dengarkan Pengucapan">
+                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"></path></svg>
+                        </button>
+                    </div>
+                    <div class="phonetic" id="resPhonetic">/wɜːd/</div>
+                    <div class="translation" id="resTranslation">Terjemahan</div>
+                </div>
+                <button id="saveWordBtn" class="btn-success" onclick="saveCurrentWord()">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
+                    Simpan
+                </button>
+            </div>
+
+            <h3>Informasi Kosakata (TOEFL Focus)</h3>
+            <div class="vocab-insights">
+                <div class="insight-card">
+                    <h4><svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path></svg> Sinonim & Antonim</h4>
+                    <div style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 6px;">Sinonim:</div>
+                    <div class="tag-list" id="synonymList"></div>
+                    <div style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 6px; margin-top: 12px;">Antonim:</div>
+                    <div class="tag-list" id="antonymList"></div>
+                </div>
+                <div class="insight-card">
+                    <h4><svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg> Word Family</h4>
+                    <div class="word-family-grid" id="wordFamilyList"></div>
+                </div>
+                <div class="insight-card">
+                    <h4><svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg> Common Collocations</h4>
+                    <div style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 12px;">Kata yang sering bersanding:</div>
+                    <div class="tag-list" id="collocationList"></div>
+                </div>
+                <div class="insight-card">
+                    <h4><svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg> Analisis Akar Kata</h4>
+                    <div class="word-family-grid" id="morphologyList" style="margin-top: 12px;"></div>
+                </div>
+            </div>
+
+            <h3>Penggunaan dalam Kalimat Akademik</h3>
+            <div class="tenses-grid">
+                <div class="tense-card card-present">
+                    <h4>Present Tense</h4>
+                    <div class="form-info"><span class="form-badge">Form</span> <strong id="presentForm"></strong></div>
+                    <div class="example-box">
+                        <div class="example-en" id="presentEn"></div>
+                        <div class="example-id" id="presentId"></div>
+                    </div>
+                </div>
+                <div class="tense-card card-past">
+                    <h4>Past Tense</h4>
+                    <div class="form-info"><span class="form-badge">Form</span> <strong id="pastForm"></strong></div>
+                    <div class="example-box">
+                        <div class="example-en" id="pastEn"></div>
+                        <div class="example-id" id="pastId"></div>
+                    </div>
+                </div>
+                <div class="tense-card card-perfect">
+                    <h4>Present Perfect</h4>
+                    <div class="form-info"><span class="form-badge">Form</span> <strong id="perfectForm"></strong></div>
+                    <div class="example-box">
+                        <div class="example-en" id="perfectEn"></div>
+                        <div class="example-id" id="perfectId"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar: Spaced Repetition System -->
+    <div class="sidebar">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h2 style="margin: 0;">📚 Flashcards</h2>
+            <button class="btn-success btn-small" onclick="startQuiz()" style="margin: 0; padding: 8px 12px;">
+                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin-right: 4px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                Mulai Kuis
+            </button>
+        </div>
+        <p class="sidebar-desc">Kumpulan kosakata yang telah Anda simpan. Klik kartu untuk mereview kembali.</p>
+        <div id="savedWordsList"></div>
+    </div>
+</div>
+
+<!-- Quiz Modal -->
+<div id="quizModal" class="modal-overlay">
+    <div class="quiz-container">
+        <div class="quiz-header">
+            <h3>Latihan Review</h3>
+            <button class="btn-close" onclick="closeQuiz()">✕</button>
+        </div>
+        <div id="quizContent">
+            <div class="quiz-progress" id="quizProgress">Kata 1 dari 5</div>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 8px;">
+                <div class="quiz-word" id="quizWord" style="margin-bottom: 0;">Word</div>
+                <button class="btn-icon" onclick="speakWord(document.getElementById('quizWord').textContent)" title="Dengarkan">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"></path></svg>
+                </button>
+            </div>
+            <button id="showAnswerBtn" class="btn-secondary" onclick="showQuizAnswer()" style="width: 100%; margin-top: 24px; padding: 12px;">Tampilkan Jawaban</button>
+            <div id="quizAnswerArea" style="display: none; margin-top: 24px;">
+                <div class="quiz-translation" id="quizTranslation">Terjemahan</div>
+                <div class="quiz-example" id="quizExample">"Contoh kalimat akan muncul di sini"</div>
+                <div style="font-size: 0.9rem; color: var(--text-light); text-align: center; margin-bottom: 12px;">Seberapa baik Anda mengingat kata ini?</div>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn-danger" style="flex: 1; justify-content: center; padding: 12px;" onclick="nextQuizWord('lupa')">Lupa 😔</button>
+                    <button class="btn-success" style="flex: 1; justify-content: center; padding: 12px;" onclick="nextQuizWord('ingat')">Ingat 😃</button>
+                </div>
+            </div>
+        </div>
+        <div id="quizComplete" style="display: none; text-align: center; padding: 20px 0;">
+            <div style="font-size: 4rem; margin-bottom: 16px;">🎉</div>
+            <h3 style="margin-bottom: 8px;">Kuis Selesai!</h3>
+            <p style="color: var(--text-light); margin-bottom: 24px;">Anda telah mereview semua kata dalam sesi ini.</p>
+            <button class="btn-success" style="width: 100%; justify-content: center;" onclick="closeQuiz()">Tutup Kuis</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentWordData = null;
+    let quizWords = [];
+    let currentQuizIndex = 0;
+
+    // TTS Function (Web Speech API)
+    function speakWord(word) {
+        if ('speechSynthesis' in window) {
+            // Hentikan suara sebelumnya jika masih berjalan
+            window.speechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(word);
+            utterance.lang = 'en-US'; // Menggunakan aksen US English
+            utterance.rate = 0.85; // Kecepatan sedikit diperlambat agar lebih jelas
+            window.speechSynthesis.speak(utterance);
+        } else {
+            showToast("Browser Anda tidak mendukung fitur suara.", "error");
+        }
+    }
+
+    // Toast Notification
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        const icon = type === 'success' 
+            ? `<svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`
+            : `<svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+        toast.innerHTML = `${icon} <span>${message}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.style.animation = 'fadeOutDown 0.3s forwards';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    // Init
+    window.onload = () => {
+        const savedKey = localStorage.getItem('mistral_api_key');
+        if (savedKey) document.getElementById('apiKey').value = savedKey;
+        renderSavedWords();
+        renderRecentSearches();
+        document.getElementById('wordInput').focus();
+    };
+
+    function handleEnter(e) { if (e.key === 'Enter') processWord(); }
+
+    async function generateRandomTOEFL() {
+        document.getElementById('wordInput').value = '';
+        await processWord(null, true);
+    }
+
+    // Main AI Fetching logic
+    async function processWord(wordToFetch = null, isRandom = false) {
+        const apiKey = document.getElementById('apiKey').value.trim();
+        const inputWord = wordToFetch || document.getElementById('wordInput').value.trim();
+
+        if (!apiKey) {
+            showToast("Mohon masukkan Mistral API Key terlebih dahulu.", "error");
+            document.getElementById('apiKey').focus(); return;
+        }
+        if (!inputWord && !isRandom) {
+            showToast("Mohon masukkan kosakata yang ingin dianalisis.", "error");
+            document.getElementById('wordInput').focus(); return;
+        }
+
+        localStorage.setItem('mistral_api_key', apiKey);
+        
+        document.getElementById('loading').style.display = 'flex';
+        document.getElementById('loading').style.flexDirection = 'column';
+        document.getElementById('loading').style.alignItems = 'center';
+        document.getElementById('resultArea').style.display = 'none';
+        
+        const translateBtn = document.getElementById('translateBtn');
+        const randomBtn = document.getElementById('randomBtn');
+        translateBtn.disabled = true;
+        if(randomBtn) randomBtn.disabled = true;
+
+        const systemPrompt = `Anda adalah instruktur ahli persiapan TOEFL iBT. Tugas Anda adalah menganalisis kosakata bahasa Inggris yang diberikan.
+Jika pengguna meminta kata acak, berikan satu kata dari Academic Word List (AWL) tingkat lanjut.
+Berikan transkripsi fonetik, terjemahan Indonesia, 3 sinonim, 2 antonim, dan bentuk keluarganya (Word Family: noun, verb, adjective, adverb).
+Lalu, berikan 3 sandingan kata yang sering digunakan bersama kata ini (Common Collocations) dan bedah akar katanya (Morphology: prefix, root, suffix beserta artinya).
+Terakhir, berikan 3 contoh kalimat menggunakan kata tersebut dalam present tense, past tense, dan present perfect tense. 
+PENTING: Semua contoh kalimat HARUS menggunakan KONTEKS AKADEMIK (seperti sains, sejarah, biologi, jurnalistik, perkuliahan) ala soal TOEFL Reading/Listening.
+
+WAJIB KEMBALIKAN OUTPUT HANYA DALAM FORMAT JSON SEPERTI BERIKUT TANPA TEKS LAIN ATAU MARKDOWN:
+{
+  "word": "kata inggris",
+  "phonetic": "/cara baca/",
+  "translation": "terjemahan singkat indonesia",
+  "synonyms": ["sinonim1", "sinonim2", "sinonim3"],
+  "antonyms": ["antonim1", "antonim2"],
+  "word_family": { "noun": "...", "verb": "...", "adjective": "...", "adverb": "..." },
+  "collocations": ["collocation 1", "collocation 2", "collocation 3"],
+  "morphology": { 
+    "prefix": "awalan beserta artinya (atau -)", 
+    "root": "akar kata utama beserta artinya", 
+    "suffix": "akhiran beserta artinya (atau -)" 
+  },
+  "tenses": {
+    "present": { "form": "...", "example_en": "...", "example_id": "..." },
+    "past": { "form": "...", "example_en": "...", "example_id": "..." },
+    "present_perfect": { "form": "...", "example_en": "...", "example_id": "..." }
+  }
+}`;
+
+        const userPrompt = isRandom 
+            ? "Berikan satu kata tingkat lanjut dari Academic Word List (AWL) secara acak yang sering muncul di soal TOEFL, lalu analisis secara detail sesuai instruksi." 
+            : `Analisis kata: ${inputWord}`;
+
+        try {
+            // Updated to mistral-medium-latest
+            const response = await fetch('https://api.mistral.ai/v1/chat/completions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+                body: JSON.stringify({
+                    model: "mistral-medium-latest",
+                    messages: [
+                        { role: "system", content: systemPrompt },
+                        { role: "user", content: userPrompt }
+                    ],
+                    response_format: { type: "json_object" }
+                })
+            });
+
+            if (!response.ok) {
+                const errData = await response.json();
+                throw new Error(`API Error ${response.status}: ${errData.message || response.statusText}`);
+            }
+
+            const data = await response.json();
+            let aiContent = data.choices[0].message.content;
+            aiContent = aiContent.replace(/```json/g, '').replace(/```/g, '').trim();
+            
+            const parsedData = JSON.parse(aiContent);
+            currentWordData = parsedData;
+            
+            if (isRandom) document.getElementById('wordInput').value = parsedData.word;
+
+            displayResult(parsedData);
+            checkIfWordIsSaved(parsedData.word);
+            updateRecentSearches(parsedData.word);
+            showToast(isRandom ? "Kata acak berhasil di-generate!" : "Analisis selesai!");
+
+        } catch (error) {
+            console.error(error);
+            showToast("Terjadi kesalahan. Pastikan API Key valid atau coba gunakan mistral-small-latest jika API tidak support JSON mode.", "error");
+        } finally {
+            document.getElementById('loading').style.display = 'none';
+            translateBtn.disabled = false;
+            if(randomBtn) randomBtn.disabled = false;
+        }
+    }
+
+    function displayResult(data) {
+        document.getElementById('resWord').textContent = data.word;
+        document.getElementById('resTranslation').textContent = data.translation;
+        const phoneticEl = document.getElementById('resPhonetic');
+        if (data.phonetic) { phoneticEl.textContent = data.phonetic; phoneticEl.style.display = 'inline-block'; } 
+        else { phoneticEl.style.display = 'none'; }
+
+        // Insights
+        const synList = document.getElementById('synonymList'); synList.innerHTML = '';
+        if (data.synonyms && data.synonyms.length > 0) { data.synonyms.forEach(syn => synList.innerHTML += `<span class="tag">${syn}</span>`); } 
+        else { synList.innerHTML = '<span style="color:var(--text-light); font-size:0.9rem;">-</span>'; }
+
+        const antList = document.getElementById('antonymList'); antList.innerHTML = '';
+        if (data.antonyms && data.antonyms.length > 0) { data.antonyms.forEach(ant => antList.innerHTML += `<span class="tag antonym">${ant}</span>`); } 
+        else { antList.innerHTML = '<span style="color:var(--text-light); font-size:0.9rem;">-</span>'; }
+
+        const wfList = document.getElementById('wordFamilyList'); wfList.innerHTML = '';
+        if (data.word_family) {
+            ['noun', 'verb', 'adjective', 'adverb'].forEach(type => {
+                if(data.word_family[type] && data.word_family[type] !== "-") {
+                    wfList.innerHTML += `<div class="wf-label">${type}</div><div>${data.word_family[type]}</div>`;
+                }
+            });
+        }
+
+        // Collocations
+        const colList = document.getElementById('collocationList'); colList.innerHTML = '';
+        if (data.collocations && data.collocations.length > 0) { 
+            data.collocations.forEach(col => colList.innerHTML += `<span class="tag" style="background:#f0fdf4; color:#166534; border-color:#bbf7d0;">${col}</span>`); 
+        } 
+        else { colList.innerHTML = '<span style="color:var(--text-light); font-size:0.9rem;">-</span>'; }
+
+        // Morphology
+        const morphList = document.getElementById('morphologyList'); morphList.innerHTML = '';
+        if (data.morphology) {
+            ['prefix', 'root', 'suffix'].forEach(part => {
+                if(data.morphology[part] && data.morphology[part] !== "-") {
+                    morphList.innerHTML += `<div class="wf-label">${part}</div><div style="font-size: 0.9rem;">${data.morphology[part]}</div>`;
+                }
+            });
+        }
+
+        // Tenses
+        document.getElementById('presentForm').textContent = data.tenses.present.form;
+        document.getElementById('presentEn').textContent = data.tenses.present.example_en;
+        document.getElementById('presentId').textContent = data.tenses.present.example_id;
+
+        document.getElementById('pastForm').textContent = data.tenses.past.form;
+        document.getElementById('pastEn').textContent = data.tenses.past.example_en;
+        document.getElementById('pastId').textContent = data.tenses.past.example_id;
+
+        document.getElementById('perfectForm').textContent = data.tenses.present_perfect.form;
+        document.getElementById('perfectEn').textContent = data.tenses.present_perfect.example_en;
+        document.getElementById('perfectId').textContent = data.tenses.present_perfect.example_id;
+
+        document.getElementById('resultArea').style.display = 'block';
+    }
+
+    // Recent Searches System
+    function getRecentSearches() { return JSON.parse(localStorage.getItem('recent_searches') || '[]'); }
+    function updateRecentSearches(word) {
+        let searches = getRecentSearches();
+        searches = searches.filter(w => w.toLowerCase() !== word.toLowerCase());
+        searches.unshift(word);
+        if (searches.length > 5) searches = searches.slice(0, 5);
+        localStorage.setItem('recent_searches', JSON.stringify(searches));
+        renderRecentSearches();
+    }
+    function renderRecentSearches() {
+        const searches = getRecentSearches();
+        const container = document.getElementById('recentSearches');
+        const list = document.getElementById('recentSearchList');
+        if (searches.length === 0) { container.style.display = 'none'; return; }
+        container.style.display = 'flex'; list.innerHTML = '';
+        searches.forEach(word => {
+            const span = document.createElement('span'); span.className = 'recent-search-tag'; span.textContent = word;
+            span.onclick = () => { document.getElementById('wordInput').value = word; processWord(); };
+            list.appendChild(span);
+        });
+    }
+
+    // Flashcard System
+    function getSavedWords() { return JSON.parse(localStorage.getItem('repetition_words') || '[]'); }
+    function checkIfWordIsSaved(word) {
+        const isSaved = getSavedWords().some(w => w.word.toLowerCase() === word.toLowerCase());
+        const saveBtn = document.getElementById('saveWordBtn');
+        if (isSaved) {
+            saveBtn.innerHTML = `✔ Tersimpan`; saveBtn.style.backgroundColor = 'var(--text-light)'; saveBtn.disabled = true;
+        } else {
+            saveBtn.innerHTML = `<svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg> Simpan`;
+            saveBtn.style.backgroundColor = 'var(--success)'; saveBtn.disabled = false;
+        }
+    }
+    function saveCurrentWord() {
+        if (!currentWordData) return;
+        let words = getSavedWords();
+        if (words.findIndex(w => w.word.toLowerCase() === currentWordData.word.toLowerCase()) >= 0) return;
+        words.push(currentWordData);
+        localStorage.setItem('repetition_words', JSON.stringify(words));
+        checkIfWordIsSaved(currentWordData.word); renderSavedWords();
+        showToast(`'${currentWordData.word}' disimpan ke flashcards!`);
+    }
+    function removeWord(wordStr, event) {
+        event.stopPropagation(); 
+        let words = getSavedWords().filter(w => w.word !== wordStr);
+        localStorage.setItem('repetition_words', JSON.stringify(words));
+        renderSavedWords();
+        if(currentWordData && currentWordData.word === wordStr) checkIfWordIsSaved(wordStr); 
+        showToast(`'${wordStr}' dihapus dari daftar.`, 'error');
+    }
+    function loadSavedWord(wordData) {
+        currentWordData = wordData; displayResult(wordData);
+        document.getElementById('wordInput').value = wordData.word;
+        checkIfWordIsSaved(wordData.word); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function renderSavedWords() {
+        const listDiv = document.getElementById('savedWordsList');
+        const words = getSavedWords();
+        listDiv.innerHTML = '';
+        if (words.length === 0) {
+            listDiv.innerHTML = `<div class="empty-state"><div style="font-size: 2.5rem; margin-bottom: 12px; opacity: 0.5;">📇</div><div style="font-weight: 500;">Belum ada flashcard</div><div style="font-size: 0.85rem; margin-top: 4px;">Simpan kata baru untuk mempelajarinya lagi nanti.</div></div>`;
+            return;
+        }
+        words.slice().reverse().forEach(item => {
+            const div = document.createElement('div'); div.className = 'saved-word-item'; div.onclick = () => loadSavedWord(item);
+            div.innerHTML = `<div class="saved-word-info"><strong>${item.word}</strong><span>${item.translation}</span></div>
+                <button class="btn-small btn-danger" onclick="removeWord('${item.word}', event)"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button>`;
+            listDiv.appendChild(div);
+        });
+    }
+
+    // Quiz System
+    function startQuiz() {
+        const words = getSavedWords();
+        if (words.length === 0) { showToast("Simpan beberapa kata terlebih dahulu untuk memulai kuis!", "error"); return; }
+        quizWords = [...words].sort(() => Math.random() - 0.5); currentQuizIndex = 0;
+        document.getElementById('quizComplete').style.display = 'none'; document.getElementById('quizContent').style.display = 'block';
+        renderQuizStep(); document.getElementById('quizModal').classList.add('active');
+    }
+    function closeQuiz() { document.getElementById('quizModal').classList.remove('active'); }
+    function renderQuizStep() {
+        const wordData = quizWords[currentQuizIndex];
+        document.getElementById('quizProgress').textContent = `Kata ${currentQuizIndex + 1} dari ${quizWords.length}`;
+        document.getElementById('quizWord').textContent = wordData.word;
+        document.getElementById('quizTranslation').textContent = wordData.translation;
+        document.getElementById('quizExample').textContent = `"${wordData.tenses.present.example_en}"`;
+        document.getElementById('showAnswerBtn').style.display = 'block';
+        document.getElementById('quizAnswerArea').style.display = 'none';
+    }
+    function showQuizAnswer() {
+        document.getElementById('showAnswerBtn').style.display = 'none';
+        document.getElementById('quizAnswerArea').style.display = 'block';
+    }
+    function nextQuizWord(status) {
+        currentQuizIndex++;
+        if (currentQuizIndex < quizWords.length) renderQuizStep();
+        else { document.getElementById('quizContent').style.display = 'none'; document.getElementById('quizComplete').style.display = 'block'; }
+    }
+</script>
+
+</body>
+</html>
